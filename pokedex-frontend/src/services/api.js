@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+// Mesmo domínio do front-end: em dev o Vite faz proxy de /api; na Vercel, o vercel.json roteia.
+const API_URL = import.meta.env.VITE_API_URL || "/api";
 
 async function request(path, { method = "GET", body } = {}) {
   let res;

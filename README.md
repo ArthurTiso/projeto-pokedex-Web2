@@ -20,13 +20,21 @@ Projeto desenvolvido para a disciplina de **Desenvolvimento Web 2**.
 | --- | --- |
 | Front-end | React 18, React Router 6, Vite 5, CSS |
 | Back-end | Node.js, Express 5, Zod, bcryptjs |
-| Banco de dados | SQLite com Prisma ORM |
+| Banco de dados | PostgreSQL com Prisma ORM |
 
 ## Como rodar
 
-Pré-requisito: [Node.js](https://nodejs.org/) 20 ou superior. Use dois terminais, ambos partindo da raiz do projeto.
+Pré-requisito: [Node.js](https://nodejs.org/) 20 ou superior e um banco PostgreSQL. Use dois terminais, ambos partindo da raiz do projeto.
 
-**1. Back-end** (http://localhost:3000)
+Para criar um PostgreSQL local com [Docker](https://www.docker.com/):
+
+```bash
+docker run --name pokedex-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=pokedex -p 5432:5432 -d postgres:17
+```
+
+Se usar outro banco, ajuste `DATABASE_URL` no `.env` do back-end.
+
+**1. Back-end** (http://localhost:3000/api)
 
 ```bash
 cd pokedex-backend
@@ -36,7 +44,7 @@ npm run setup
 npm run dev
 ```
 
-O `npm run setup` cria o banco e insere dados de demonstração.
+O `npm run setup` cria as tabelas e insere dados de demonstração.
 
 **2. Front-end** (http://localhost:5173)
 
@@ -53,6 +61,14 @@ npm run dev
 | `ash@pokedex.com` | `pikachu` |
 
 Se a API estiver em outro endereço, copie `pokedex-frontend/.env.example` para `.env` e ajuste `VITE_API_URL`.
+
+## Deploy na Vercel
+
+O `vercel.json` publica os dois serviços em um único projeto: o back-end em `/api` e o front-end no restante do domínio.
+
+1. Crie um banco PostgreSQL hospedado e defina `DATABASE_URL` nas variáveis de ambiente do projeto na Vercel. Se o provedor oferecer uma URL com pool de conexões, use-a aqui.
+2. Crie as tabelas e os dados de demonstração a partir da sua máquina, com a `DATABASE_URL` de conexão direta (sem pool) no `.env` do back-end: `npm run setup`.
+3. Faça o deploy. As migrations não rodam no build; a cada nova migration, execute `npx prisma migrate deploy` antes.
 
 ## Telas
 
@@ -102,6 +118,8 @@ Se a API estiver em outro endereço, copie `pokedex-frontend/.env.example` para 
 ```
 
 ## API
+
+Todas as rotas abaixo ficam sob o prefixo `/api` (ex.: `/api/pokemons`).
 
 | Método | Rota | Descrição |
 | --- | --- | --- |

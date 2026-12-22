@@ -12,10 +12,10 @@ app.use(cors()); // libera o acesso do front-end
 app.use(logger);
 app.use(express.json()); // leitura de JSON
 
-app.use("/", router);
+app.use("/api", router); // mesmo prefixo público usado no vercel.json
 
 app.use(errorHandler); // deve ser o último middleware
 
 app.listen(PORT, () => {
-  console.log(`Servidor rodando em http://localhost:${PORT}`);
+  console.log(`Servidor rodando em http://localhost:${PORT}/api`);
 });
