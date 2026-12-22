@@ -8,7 +8,7 @@ async function createRegion(req, res, next) {
     const { name, pokemonIds = [] } = req.body;
     const region = await prisma.region.create({
       data: { name, pokemons: { connect: toIds(pokemonIds) } },
-      include: { pokemons: true },
+      include: { pokemons: { orderBy: { id: "asc" } } },
     });
     res.status(201).json(region);
   } catch (error) {
@@ -19,7 +19,10 @@ async function createRegion(req, res, next) {
 // Lista todas as regiões com seus pokémons
 async function getAllRegions(req, res, next) {
   try {
-    const regions = await prisma.region.findMany({ include: { pokemons: true } });
+    const regions = await prisma.region.findMany({
+      include: { pokemons: { orderBy: { id: "asc" } } },
+      orderBy: { id: "asc" },
+    });
     res.json(regions);
   } catch (error) {
     next(error);
@@ -31,7 +34,7 @@ async function getRegionById(req, res, next) {
   try {
     const region = await prisma.region.findUnique({
       where: { id: Number(req.params.id) },
-      include: { pokemons: true },
+      include: { pokemons: { orderBy: { id: "asc" } } },
     });
     if (!region) return res.status(404).json({ message: "Região não encontrada." });
     res.json(region);
@@ -47,7 +50,7 @@ async function updateRegion(req, res, next) {
     const region = await prisma.region.update({
       where: { id: Number(req.params.id) },
       data: { name, ...(pokemonIds && { pokemons: { set: toIds(pokemonIds) } }) },
-      include: { pokemons: true },
+      include: { pokemons: { orderBy: { id: "asc" } } },
     });
     res.json(region);
   } catch (error) {

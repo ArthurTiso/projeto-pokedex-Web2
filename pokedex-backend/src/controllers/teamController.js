@@ -5,7 +5,7 @@ const toIds = (ids) => ids.map((id) => ({ id }));
 // Dados do time retornados pela API. Nunca inclui a senha do usuário.
 const teamInclude = {
   user: { select: { id: true, name: true } },
-  pokemons: true,
+  pokemons: { orderBy: { id: "asc" } },
 };
 
 // Cria um novo time com os pokémons relacionados
@@ -29,6 +29,7 @@ async function getAllTeams(req, res, next) {
     const teams = await prisma.team.findMany({
       where: userId ? { userId: Number(userId) } : undefined,
       include: teamInclude,
+      orderBy: { id: "asc" },
     });
     res.json(teams);
   } catch (error) {

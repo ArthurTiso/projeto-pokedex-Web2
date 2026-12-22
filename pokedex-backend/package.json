@@ -1,11 +1,12 @@
 {
   "name": "pokedex-backend",
   "version": "1.0.0",
-  "description": "API REST da Pokédex (Express + Prisma + SQLite)",
+  "description": "API REST da Pokédex (Express + Prisma + PostgreSQL)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
+    "build": "prisma generate",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",

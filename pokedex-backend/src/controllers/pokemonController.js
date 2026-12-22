@@ -13,7 +13,7 @@ async function createPokemon(req, res, next) {
 // Função para listar todos os pokémons
 async function getAllPokemons(req, res, next) {
   try {
-    const pokemons = await prisma.pokemon.findMany();
+    const pokemons = await prisma.pokemon.findMany({ orderBy: { id: "asc" } });
     res.status(200).json(pokemons);
   } catch (error) {
     next(error);
