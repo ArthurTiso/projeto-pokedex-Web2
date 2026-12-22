@@ -1,5 +1,4 @@
-    const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require("../../lib/prisma");
 const bcrypt = require("bcryptjs");
 
 async function loginController(req, res, next) { //Função para o login
@@ -16,10 +15,10 @@ async function loginController(req, res, next) { //Função para o login
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
-      return res.status(401).json({ message: "Senha incorreta." }); //Mensagem para caso senha eseja incorreta
+      return res.status(401).json({ message: "Senha incorreta." }); //Mensagem para caso senha esteja incorreta
     }
 
-    res.status(200).json({ message: "Login bem-sucedido!", userId: user.id }); //Mensagem para login que funcionou
+    res.status(200).json({ message: "Login bem-sucedido!", userId: user.id, name: user.name }); //Mensagem para login que funcionou
   } catch (error) {
     next(error);
   }

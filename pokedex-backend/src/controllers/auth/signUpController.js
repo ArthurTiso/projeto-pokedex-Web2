@@ -1,8 +1,7 @@
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require("../../lib/prisma");
 const bcrypt = require("bcryptjs");
 
-async function signUpController(req, res, next) { //Função para o login do usuário, além do encript via bcrypt
+async function signUpController(req, res, next) { //Função para o cadastro do usuário, com hash da senha via bcrypt
   try {
     const { name, email, password } = req.body;
 
@@ -16,7 +15,7 @@ async function signUpController(req, res, next) { //Função para o login do usu
       },
     });
 
-    res.status(201).json({ message: "Usuário criado com sucesso!", userId: user.id });//Mensagem de confirmação do sing up
+    res.status(201).json({ message: "Usuário criado com sucesso!", userId: user.id });//Mensagem de confirmação do sign up
   } catch (error) {
     next(error);
   }

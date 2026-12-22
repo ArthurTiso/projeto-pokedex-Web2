@@ -1,0 +1,17 @@
+# Dependências e build
+node_modules/
+dist/
+
+# Variáveis de ambiente
+.env
+.env.local
+
+# Banco SQLite local
+*.db
+*.db-journal
+
+# Logs e arquivos do sistema/editor
+*.log
+.DS_Store
+.vscode/
+.idea/

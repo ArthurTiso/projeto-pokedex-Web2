@@ -1,109 +1,78 @@
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require("../lib/prisma");
 
-// Cria um novo time com os Pokémon relacionados
-const createTeam = async (req, res) => {
-  const { name, userId, pokemonIds = [] } = req.body;
+const toIds = (ids) => ids.map((id) => ({ id }));
 
+// Dados do time retornados pela API. Nunca inclui a senha do usuário.
+const teamInclude = {
+  user: { select: { id: true, name: true } },
+  pokemons: true,
+};
+
+// Cria um novo time com os pokémons relacionados
+async function createTeam(req, res, next) {
   try {
+    const { name, userId, pokemonIds } = req.body;
     const team = await prisma.team.create({
-      data: {
-        name,
-        userId,
-        pokemons: {
-          connect: pokemonIds.map((id) => ({ id })),
-        },
-      },
-      include: { pokemons: true },
+      data: { name, userId, pokemons: { connect: toIds(pokemonIds) } },
+      include: teamInclude,
     });
-
     res.status(201).json(team);
   } catch (error) {
-    res.status(500).json({ error: "Erro ao criar time", details: error });
+    next(error);
   }
-};
+}
 
-// Retorna todos os times com usuários e pokémons relacionados
-const getAllTeams = async (req, res) => {
+// Lista os times; com ?userId=1, apenas os daquele usuário
+async function getAllTeams(req, res, next) {
   try {
+    const { userId } = req.query;
     const teams = await prisma.team.findMany({
-      include: {
-        user: true,
-        pokemons: true,
-      },
+      where: userId ? { userId: Number(userId) } : undefined,
+      include: teamInclude,
     });
-
     res.json(teams);
   } catch (error) {
-    res.status(500).json({ error: "Erro ao buscar times", details: error });
+    next(error);
   }
-};
+}
 
 // Busca um time específico pelo ID
-const getTeamById = async (req, res) => {
-  const { id } = req.params;
-
+async function getTeamById(req, res, next) {
   try {
     const team = await prisma.team.findUnique({
-      where: { id: Number(id) },
-      include: {
-        user: true,
-        pokemons: true,
-      },
+      where: { id: Number(req.params.id) },
+      include: teamInclude,
     });
-
-    if (!team) {
-      return res.status(404).json({ error: "Time não encontrado" });
-    }
-
+    if (!team) return res.status(404).json({ message: "Time não encontrado." });
     res.json(team);
   } catch (error) {
-    res.status(500).json({ error: "Erro ao buscar time", details: error });
+    next(error);
   }
-};
+}
 
 // Atualiza um time existente
-const updateTeam = async (req, res) => {
-  const { id } = req.params;
-  const { name, pokemonIds = [] } = req.body;
-
+async function updateTeam(req, res, next) {
   try {
-    const updated = await prisma.team.update({
-      where: { id: Number(id) },
-      data: {
-        name,
-        pokemons: {
-          set: pokemonIds.map((pokeId) => ({ id: pokeId })),
-        },
-      },
-      include: { pokemons: true },
+    const { name, pokemonIds } = req.body;
+    const team = await prisma.team.update({
+      where: { id: Number(req.params.id) },
+      data: { name, pokemons: { set: toIds(pokemonIds) } },
+      include: teamInclude,
     });
-
-    res.json(updated);
+    res.json(team);
   } catch (error) {
-    res.status(500).json({ error: "Erro ao atualizar time", details: error });
+    next(error);
   }
-};
+}
 
 // Deleta um time
-const deleteTeam = async (req, res) => {
-  const { id } = req.params;
-
+async function deleteTeam(req, res, next) {
   try {
-    await prisma.team.delete({
-      where: { id: Number(id) },
-    });
-
-    res.json({ message: "Time deletado com sucesso" });
+    await prisma.team.delete({ where: { id: Number(req.params.id) } });
+    res.json({ message: "Time deletado com sucesso!" });
   } catch (error) {
-    res.status(500).json({ error: "Erro ao deletar time", details: error });
+    next(error);
   }
-};
+}
 
-module.exports = {
-  createTeam,
-  getAllTeams,
-  getTeamById,
-  updateTeam,
-  deleteTeam,
-};
+module.exports = { createTeam, getAllTeams, getTeamById, updateTeam, deleteTeam };

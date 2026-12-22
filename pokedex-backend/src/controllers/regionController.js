@@ -1,73 +1,68 @@
-const { PrismaClient } = require("@prisma/client");
-const prisma = new PrismaClient();
+const prisma = require("../lib/prisma");
 
-const createRegion = async (req, res) => {
-  const { name } = req.body;
+const toIds = (ids) => ids.map((id) => ({ id }));
+
+// Cria uma região, já associando os pokémons selecionados
+async function createRegion(req, res, next) {
   try {
-    const region = await prisma.region.create({ data: { name } });
+    const { name, pokemonIds = [] } = req.body;
+    const region = await prisma.region.create({
+      data: { name, pokemons: { connect: toIds(pokemonIds) } },
+      include: { pokemons: true },
+    });
     res.status(201).json(region);
   } catch (error) {
-    res.status(500).json({ error: "Erro ao criar região", details: error });
+    next(error);
   }
-};
+}
 
-const getAllRegions = async (req, res) => {
+// Lista todas as regiões com seus pokémons
+async function getAllRegions(req, res, next) {
   try {
-    const regions = await prisma.region.findMany({
-      include: {
-        pokemons: true, // Corrigido: inclui pokémons da região
-      },
-    });
+    const regions = await prisma.region.findMany({ include: { pokemons: true } });
     res.json(regions);
   } catch (error) {
-    res.status(500).json({ error: "Erro ao buscar regiões", details: error });
+    next(error);
   }
-};
+}
 
-const getRegionById = async (req, res) => {
-  const { id } = req.params;
+// Busca uma região pelo ID
+async function getRegionById(req, res, next) {
   try {
     const region = await prisma.region.findUnique({
-      where: { id: Number(id) },
-      include: {
-        pokemons: true,
-      },
+      where: { id: Number(req.params.id) },
+      include: { pokemons: true },
     });
-    if (!region) return res.status(404).json({ error: "Região não encontrada" });
+    if (!region) return res.status(404).json({ message: "Região não encontrada." });
     res.json(region);
   } catch (error) {
-    res.status(500).json({ error: "Erro ao buscar região", details: error });
+    next(error);
   }
-};
+}
 
-const updateRegion = async (req, res) => {
-  const { id } = req.params;
-  const { name } = req.body;
+// Atualiza o nome e, se pokemonIds for enviado, os pokémons da região
+async function updateRegion(req, res, next) {
   try {
-    const updated = await prisma.region.update({
-      where: { id: Number(id) },
-      data: { name },
+    const { name, pokemonIds } = req.body;
+    const region = await prisma.region.update({
+      where: { id: Number(req.params.id) },
+      data: { name, ...(pokemonIds && { pokemons: { set: toIds(pokemonIds) } }) },
+      include: { pokemons: true },
     });
-    res.json(updated);
+    res.json(region);
   } catch (error) {
-    res.status(500).json({ error: "Erro ao atualizar região", details: error });
+    next(error);
   }
-};
+}
 
-const deleteRegion = async (req, res) => {
-  const { id } = req.params;
+// Deleta uma região (os pokémons dela ficam sem região)
+async function deleteRegion(req, res, next) {
   try {
-    await prisma.region.delete({ where: { id: Number(id) } });
-    res.json({ message: "Região deletada com sucesso" });
+    await prisma.region.delete({ where: { id: Number(req.params.id) } });
+    res.json({ message: "Região deletada com sucesso!" });
   } catch (error) {
-    res.status(500).json({ error: "Erro ao deletar região", details: error });
+    next(error);
   }
-};
+}
 
-module.exports = {
-  createRegion,
-  getAllRegions,
-  getRegionById,
-  updateRegion,
-  deleteRegion,
-};
+module.exports = { createRegion, getAllRegions, getRegionById, updateRegion, deleteRegion };

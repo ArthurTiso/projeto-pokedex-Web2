@@ -1,0 +1,24 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+
+export default function Home() {
+  const { user } = useAuth();
+
+  return (
+    <section className="hero">
+      <img src="/favicon.svg" alt="" width="96" height="96" />
+      <h1>Pokédex</h1>
+      <p>Cadastre pokémons, organize suas regiões e monte times de até 6 integrantes.</p>
+      <div className="actions">
+        {user ? (
+          <Link className="button primary" to="/collection">Ver coleção</Link>
+        ) : (
+          <>
+            <Link className="button primary" to="/login">Entrar</Link>
+            <Link className="button" to="/register">Criar conta</Link>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
