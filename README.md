@@ -13,6 +13,8 @@ Projeto desenvolvido para a disciplina de **Desenvolvimento Web 2**.
 - CRUD de times, cada um com 1 a 6 pokémons
 - CRUD de regiões, com os pokémons de cada uma
 - Consulta de áreas por geração (Kanto e Johto)
+- Modo convidado: testa tudo com dados de demonstração na memória do navegador, sem criar conta nem gravar nada
+- Modo claro e escuro, seguindo o sistema até o usuário escolher
 
 ## Tecnologias
 
@@ -87,6 +89,10 @@ O `vercel.json` publica os dois serviços em um único projeto: o back-end em `/
 | Regiões | Mapas |
 | --- | --- |
 | ![Regiões](docs/screenshots/regioes.png) | ![Mapas](docs/screenshots/mapas.png) |
+
+| Modo escuro | Modo convidado |
+| --- | --- |
+| ![Coleção no modo escuro](docs/screenshots/modo-escuro.png) | ![Coleção como convidado](docs/screenshots/convidado.png) |
 
 <details>
 <summary>Versão para celular</summary>

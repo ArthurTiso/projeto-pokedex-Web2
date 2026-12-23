@@ -9,9 +9,9 @@ export default function Collection() {
   const { user } = useAuth();
   const storageKey = `collection:${user.id}`;
   const [pokemons, setPokemons] = useState([]);
-  // A coleção é salva no navegador, separada por usuário
+  // A coleção é salva no navegador, separada por usuário; a do convidado, só na memória
   const [collection, setCollection] = useState(
-    () => JSON.parse(localStorage.getItem(storageKey)) || {}
+    () => (user.guest ? user.collection : JSON.parse(localStorage.getItem(storageKey)) || {})
   );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -25,8 +25,9 @@ export default function Collection() {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(collection));
-  }, [storageKey, collection]);
+    if (user.guest) user.collection = collection;
+    else localStorage.setItem(storageKey, JSON.stringify(collection));
+  }, [user, storageKey, collection]);
 
   const toggleOwned = (id) => setCollection((prev) => ({ ...prev, [id]: !prev[id] }));
 

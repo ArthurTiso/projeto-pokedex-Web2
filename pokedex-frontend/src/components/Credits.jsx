@@ -12,7 +12,7 @@ const authors = [
   },
   {
     name: "Vinícius Garcia",
-    linkedin: "https://www.linkedin.com/in/vin%C3%ADcius-garcia-44b3a8317",
+    linkedin: "https://www.linkedin.com/in/vin%C3%ADcius-garcia-44b3a8217/",
     github: "https://github.com/vinikyo",
   },
 ];

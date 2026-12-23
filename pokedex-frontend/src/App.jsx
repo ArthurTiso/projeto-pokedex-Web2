@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import GuestBanner from "./components/GuestBanner";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -21,6 +22,7 @@ export default function App() {
   return (
     <>
       <Navbar />
+      <GuestBanner />
       <main className="container">
         <Routes>
           <Route path="/" element={<Home />} />

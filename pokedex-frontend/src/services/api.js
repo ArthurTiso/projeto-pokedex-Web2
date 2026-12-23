@@ -1,7 +1,9 @@
+import { createGuestApi } from "./guestApi";
+
 // Mesmo domínio do front-end: em dev o Vite faz proxy de /api; na Vercel, o vercel.json roteia.
 const API_URL = import.meta.env.VITE_API_URL || "/api";
 
-async function request(path, { method = "GET", body } = {}) {
+async function serverRequest(path, { method = "GET", body } = {}) {
   let res;
   try {
     res = await fetch(`${API_URL}${path}`, {
@@ -22,6 +24,19 @@ async function request(path, { method = "GET", body } = {}) {
   return data;
 }
 
+// Na sessão de convidado, as chamadas vão para a API em memória
+let guestRequest = null;
+
+export function startGuestSession() {
+  guestRequest = createGuestApi();
+}
+
+export function endGuestSession() {
+  guestRequest = null;
+}
+
+const request = (path, options) => (guestRequest || serverRequest)(path, options);
+
 function crud(path) {
   return {
     get: (id) => request(`${path}/${id}`),
@@ -32,8 +47,8 @@ function crud(path) {
 }
 
 export const authApi = {
-  login: (body) => request("/auth/login", { method: "POST", body }),
-  signUp: (body) => request("/auth/signup", { method: "POST", body }),
+  login: (body) => serverRequest("/auth/login", { method: "POST", body }),
+  signUp: (body) => serverRequest("/auth/signup", { method: "POST", body }),
 };
 
 export const pokemonApi = { ...crud("/pokemons"), list: () => request("/pokemons") };
