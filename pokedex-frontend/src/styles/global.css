@@ -106,6 +106,7 @@ button.primary, .button.primary { background: var(--red); border-color: var(--re
 button.primary:hover, .button.primary:hover { background: var(--red-dark); }
 button.danger { color: var(--accent); }
 button.block { width: 100%; }
+button.small { padding: 0.3rem 0.7rem; font-size: 0.825rem; }
 .navbar button { background: transparent; border-color: #fff; color: #fff; }
 .navbar .theme-toggle { display: grid; padding: 0.4rem; border-color: transparent; }
 .navbar .theme-toggle:hover { border-color: #fff; }

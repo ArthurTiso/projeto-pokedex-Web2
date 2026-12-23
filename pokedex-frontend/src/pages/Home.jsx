@@ -24,11 +24,12 @@ export default function Home() {
             <>
               <Link className="button primary" to="/login">Entrar</Link>
               <Link className="button" to="/register">Criar conta</Link>
-              <button onClick={enterAsGuest}>Entrar como convidado</button>
             </>
           )}
         </div>
-        {!user && <p>Como convidado, você testa tudo sem criar conta e nada é salvo.</p>}
+        {!user && (
+          <button className="small" onClick={enterAsGuest}>Entrar como convidado</button>
+        )}
       </section>
       <Credits />
     </div>

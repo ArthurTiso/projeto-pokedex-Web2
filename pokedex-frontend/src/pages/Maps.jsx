@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { useAuth } from "../contexts/AuthContext";
 
-// Para exibir um mapa, coloque a imagem em public/images/maps/ com o nome abaixo
+// Para exibir um mapa, coloque a imagem em public/images/maps/ com o nome abaixo.
+// guestImage aparece só no modo convidado.
 const maps = {
   Kanto: {
     image: "/images/maps/kanto.png",
+    guestImage: "/images/maps/kanto-convidado.png",
     areas: {
       "Viridian Forest": ["Caterpie", "Weedle", "Pikachu"],
       "Mt. Moon": ["Zubat", "Geodude", "Clefairy"],
@@ -24,9 +27,11 @@ function MapImage({ src, name }) {
 }
 
 export default function Maps() {
+  const { user } = useAuth();
   const [selectedGen, setSelectedGen] = useState("Kanto");
   const [selectedArea, setSelectedArea] = useState("");
   const gen = maps[selectedGen];
+  const image = (user.guest && gen.guestImage) || gen.image;
 
   return (
     <>
@@ -47,7 +52,7 @@ export default function Maps() {
           </select>
         </label>
 
-        <MapImage key={selectedGen} src={gen.image} name={selectedGen} />
+        <MapImage key={selectedGen} src={image} name={selectedGen} />
 
         <h3>Áreas</h3>
         <div className="actions">
